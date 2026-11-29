@@ -6,6 +6,37 @@ import { whatsappCaseStudy } from "@/data/whatsapp-case-study";
 // Keep unapproved project details out of application data and exported assets.
 export const projects: readonly Project[] = [
   {
+    slug: "mifo",
+    title: "MIFO Website",
+    role: "Full-Stack Developer · Personal Product Project",
+    status: "in-progress",
+    visibility: "published",
+    summary:
+      "A digital content platform for MIFO, designed to publish reflective standalone content and episodic series with a structured viewing experience and admin content management.",
+    stack: ["Next.js", "TypeScript", "NestJS", "PostgreSQL", "Prisma", "React"],
+    highlights: [
+      {
+        icon: "layers",
+        title: "Dual Content Experience",
+        detail:
+          "Designed to support standalone content and story-based series in one platform.",
+      },
+      {
+        icon: "list-tree",
+        title: "Series Navigation System",
+        detail:
+          "Structured around Series → Season → Episode for a clearer viewing experience.",
+      },
+      {
+        icon: "grid",
+        title: "Admin Content Management",
+        detail:
+          "Designed for content publishing, categorization, and editorial management.",
+      },
+    ],
+    caseStudy: mifoCaseStudy,
+  },
+  {
     slug: "batik-app",
     title: "Batik App",
     role: "Full-Stack Developer · Backend Focus",
@@ -23,7 +54,8 @@ export const projects: readonly Project[] = [
       {
         title: "Security & Data Integrity",
         status: "completed",
-        detail: "Authentication, RBAC, idempotency, and transactional consistency.",
+        detail:
+          "Authentication, RBAC, idempotency, and transactional consistency.",
       },
       {
         title: "Deployment & Operational Use",
@@ -32,10 +64,61 @@ export const projects: readonly Project[] = [
       },
     ],
     links: [
-      { label: "View Application", href: "https://batik-web-staging.vercel.app" },
+      {
+        label: "View Application",
+        href: "https://batik-web-staging.vercel.app",
+      },
     ],
     caseStudy: batikCaseStudy,
   },
+
+  {
+    slug: "whatsapp-notification-service",
+    title: "WhatsApp Notification Service",
+    role: "Backend Developer",
+    status: "completed",
+    visibility: "published",
+    summary:
+      "A NestJS-based backend service designed to automate WhatsApp fitting reminders and order-completion notifications for a tailoring business, with database-backed idempotency, secure internal APIs, and legacy system integration capabilities.",
+    closureNote:
+      "Core backend development completed. Production rollout was not pursued due to business considerations.",
+    milestones: [
+      {
+        title: "Core Backend Implementation",
+        status: "completed",
+        detail: "Completed all core notification workflows.",
+      },
+      {
+        title: "Automated Testing",
+        status: "completed",
+        detail:
+          "176 automated tests passed during the latest verified test run.",
+      },
+      {
+        title: "Legacy System Integration Readiness",
+        status: "completed",
+        detail:
+          "Implemented MySQL data access and a secure internal API for PHP integration.",
+      },
+      {
+        title: "Docker Packaging",
+        status: "completed",
+        detail: "Completed containerization and local deployment verification.",
+      },
+    ],
+    stack: [
+      "NestJS",
+      "TypeScript",
+      "MySQL",
+      "Prisma",
+      "Fonnte API",
+      "Docker",
+      "Jest",
+    ],
+    links: [{ label: "View Application", href: "https://app.lords.id/" }],
+    caseStudy: whatsappCaseStudy,
+  },
+
   {
     slug: "dina-cake",
     title: "Dina Cake",
@@ -57,7 +140,8 @@ export const projects: readonly Project[] = [
         title: "WhatsApp Contact Integration",
         status: "completed",
         statusLabel: "Implemented",
-        detail: "WhatsApp contact integration implemented by the owner. Order confirmation remains manual.",
+        detail:
+          "WhatsApp contact integration implemented by the owner. Order confirmation remains manual.",
       },
       {
         title: "Final QA & Production Release",
@@ -77,10 +161,25 @@ export const projects: readonly Project[] = [
         ownershipRole: "Solo Developer / Product & Technical Decision Owner",
         architecture: "Static Single-Page Website",
         steps: [
-          { title: "Contact Mama Dina", description: "Customers initiate contact through WhatsApp." },
-          { title: "Share Product Preferences", description: "Customers share cake types, quantities, and their preferred date." },
-          { title: "Confirm Availability & Schedule", description: "Mama Dina manually confirms availability, order details, and scheduling." },
-          { title: "Order Preparation", description: "Products are prepared according to the confirmed arrangement." },
+          {
+            title: "Contact Mama Dina",
+            description: "Customers initiate contact through WhatsApp.",
+          },
+          {
+            title: "Share Product Preferences",
+            description:
+              "Customers share cake types, quantities, and their preferred date.",
+          },
+          {
+            title: "Confirm Availability & Schedule",
+            description:
+              "Mama Dina manually confirms availability, order details, and scheduling.",
+          },
+          {
+            title: "Order Preparation",
+            description:
+              "Products are prepared according to the confirmed arrangement.",
+          },
         ],
       },
       businessProblem:
@@ -92,8 +191,12 @@ export const projects: readonly Project[] = [
         "Run and review browser tests, manage Git and preview workflows, and evaluate release readiness.",
       ],
       architectureFlow: [
-        "Browser", "Static hosting", "HTML / CSS / JavaScript / local assets",
-        "Catalog & client-side interactions", "External WhatsApp contact", "Manual business confirmation",
+        "Browser",
+        "Static hosting",
+        "HTML / CSS / JavaScript / local assets",
+        "Catalog & client-side interactions",
+        "External WhatsApp contact",
+        "Manual business confirmation",
       ],
       architecture: [
         "Dina Cake is a static single-page website. It has no application backend, database, or customer authentication, and stores no customer order data in the website.",
@@ -103,23 +206,28 @@ export const projects: readonly Project[] = [
       decisions: [
         {
           title: "Vanilla HTML/CSS/JavaScript instead of Next.js",
-          detail: "The Dina Cake MVP does not need SSR, complex routing, or application-level server logic. A static implementation keeps delivery simple. The trade-off is more manual maintenance for content updates and component reuse. This portfolio uses Next.js; the Dina Cake project itself does not.",
+          detail:
+            "The Dina Cake MVP does not need SSR, complex routing, or application-level server logic. A static implementation keeps delivery simple. The trade-off is more manual maintenance for content updates and component reuse. This portfolio uses Next.js; the Dina Cake project itself does not.",
         },
         {
           title: "No backend or database",
-          detail: "WhatsApp supports the existing manual ordering process. Keeping it outside the website avoids unnecessary infrastructure, with no automated order persistence, realtime stock management, checkout, online payments, or transaction processing.",
+          detail:
+            "WhatsApp supports the existing manual ordering process. Keeping it outside the website avoids unnecessary infrastructure, with no automated order persistence, realtime stock management, checkout, online payments, or transaction processing.",
         },
         {
           title: "Native browser capabilities",
-          detail: "CSS transitions, anchor navigation, and IntersectionObserver support navigation and UI behavior where appropriate. This gives up advanced animation control in exchange for fewer dependencies.",
+          detail:
+            "CSS transitions, anchor navigation, and IntersectionObserver support navigation and UI behavior where appropriate. This gives up advanced animation control in exchange for fewer dependencies.",
         },
         {
           title: "Responsive and accessible design",
-          detail: "Mobile-first layouts, keyboard navigation, visible focus, and reduced-motion support make the catalog usable across devices. Essential content remains visible without JavaScript; final accessibility review is still part of release preparation.",
+          detail:
+            "Mobile-first layouts, keyboard navigation, visible focus, and reduced-motion support make the catalog usable across devices. Essential content remains visible without JavaScript; final accessibility review is still part of release preparation.",
         },
         {
           title: "AI-assisted implementation, human ownership",
-          detail: "Codex accelerates implementation. The human owner defines requirements, reviews code and visual output, runs and reviews tests, and owns product, architecture, and release decisions.",
+          detail:
+            "Codex accelerates implementation. The human owner defines requirements, reviews code and visual output, runs and reviews tests, and owns product, architecture, and release decisions.",
         },
       ],
       failureAndTesting: [
@@ -144,71 +252,6 @@ export const projects: readonly Project[] = [
         "Production hosting and release approval.",
       ],
     },
-  },
-  {
-    slug: "whatsapp-notification-service",
-    title: "WhatsApp Notification Service",
-    role: "Backend Developer",
-    status: "completed",
-    visibility: "published",
-    summary:
-      "A NestJS-based backend service designed to automate WhatsApp fitting reminders and order-completion notifications for a tailoring business, with database-backed idempotency, secure internal APIs, and legacy system integration capabilities.",
-    closureNote:
-      "Core backend development completed. Production rollout was not pursued due to business considerations.",
-    milestones: [
-      {
-        title: "Core Backend Implementation",
-        status: "completed",
-        detail: "Completed all core notification workflows.",
-      },
-      {
-        title: "Automated Testing",
-        status: "completed",
-        detail: "176 automated tests passed during the latest verified test run.",
-      },
-      {
-        title: "Legacy System Integration Readiness",
-        status: "completed",
-        detail:
-          "Implemented MySQL data access and a secure internal API for PHP integration.",
-      },
-      {
-        title: "Docker Packaging",
-        status: "completed",
-        detail: "Completed containerization and local deployment verification.",
-      },
-    ],
-    stack: ["NestJS", "TypeScript", "MySQL", "Prisma", "Fonnte API", "Docker", "Jest"],
-    links: [{ label: "View Application", href: "https://app.lords.id/" }],
-    caseStudy: whatsappCaseStudy,
-  },
-  {
-    slug: "mifo",
-    title: "MIFO Website",
-    role: "Full-Stack Developer · Personal Product Project",
-    status: "in-progress",
-    visibility: "published",
-    summary:
-      "A digital content platform for MIFO, designed to publish reflective standalone content and episodic series with a structured viewing experience and admin content management.",
-    stack: ["Next.js", "TypeScript", "NestJS", "PostgreSQL", "Prisma", "React"],
-    highlights: [
-      {
-        icon: "layers",
-        title: "Dual Content Experience",
-        detail: "Designed to support standalone content and story-based series in one platform.",
-      },
-      {
-        icon: "list-tree",
-        title: "Series Navigation System",
-        detail: "Structured around Series → Season → Episode for a clearer viewing experience.",
-      },
-      {
-        icon: "grid",
-        title: "Admin Content Management",
-        detail: "Designed for content publishing, categorization, and editorial management.",
-      },
-    ],
-    caseStudy: mifoCaseStudy,
   },
 ];
 
