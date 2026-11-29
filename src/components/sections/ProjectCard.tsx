@@ -86,7 +86,16 @@ function MilestoneIcon({ completed }: { completed: boolean }) {
 
 function ClapperboardIcon() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="size-6">
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="size-6"
+    >
       <path d="M4 11h16v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7Zm0 0L3 7a2 2 0 0 1 1.5-2.4l12-2.6A2 2 0 0 1 19 3.5l1 4L4 11Zm3-7 3 5m3-6 3 5" />
     </svg>
   );
@@ -110,7 +119,11 @@ export function ProjectCard({ project }: ProjectCardProps) {
       : isMifo
         ? ClapperboardIcon
         : MessageIcon;
-  const iconAccent = isMifo ? "text-accent-violet" : isDinaCake ? "text-amber-300" : "text-accent-blue";
+  const iconAccent = isMifo
+    ? "text-accent-violet"
+    : isDinaCake
+      ? "text-amber-300"
+      : "text-accent-blue";
   const statusLabels = {
     "in-progress": "In Progress",
     "pre-release": "Pre-release",
@@ -183,7 +196,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
                       width={18}
                       height={18}
                       unoptimized
-                      className="h-[18px] w-[18px] object-contain"
+                      className="size-4.5 object-contain"
                     />
                   )}
                   {technology}
@@ -210,7 +223,16 @@ export function ProjectCard({ project }: ProjectCardProps) {
                   className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border px-5 py-2 font-medium text-foreground hover:border-accent-blue hover:bg-accent-blue/10"
                 >
                   {link.label}
-                  <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 16 16"
+                    className="size-4 shrink-0"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
                     <path d="M6 3H3v10h10v-3M9 3h4v4m0-4L7 9" />
                   </svg>
                 </a>
@@ -226,71 +248,90 @@ export function ProjectCard({ project }: ProjectCardProps) {
             <ul aria-label="Project highlights" className="mt-7 space-y-7">
               {highlights.map((highlight) => (
                 <li key={highlight.title} className="flex gap-3">
-                  <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-accent-blue/20 bg-accent-blue/10 text-accent-blue">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="size-5">
+                  <span
+                    aria-hidden="true"
+                    className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-accent-blue/20 bg-accent-blue/10 text-accent-blue"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.75"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="size-5"
+                    >
                       <path d={highlightIconPaths[highlight.icon]} />
                     </svg>
                   </span>
                   <div className="min-w-0">
-                    <p className="font-semibold leading-snug text-foreground">{highlight.title}</p>
-                    <p className="mt-1 text-sm leading-relaxed text-muted">{highlight.detail}</p>
+                    <p className="font-semibold leading-snug text-foreground">
+                      {highlight.title}
+                    </p>
+                    <p className="mt-1 text-sm leading-relaxed text-muted">
+                      {highlight.detail}
+                    </p>
                   </div>
                 </li>
               ))}
             </ul>
           </div>
-        ) : hasProgress && (
-          <div className="hidden lg:block lg:border-l lg:border-border lg:pl-10">
-            <ScrollReveal>
-              <h4 className="text-sm font-semibold tracking-[0.08em] text-foreground uppercase">
-                {project.closureNote ? "Project outcomes" : "Project progress"}
-              </h4>
-            </ScrollReveal>
-            {project.milestones?.length ? (
-              <ol className="mt-7 space-y-7">
-                {project.milestones.map((milestone, index) => {
-                  const completed = milestone.status === "completed";
-
-                  return (
-                    <ScrollReveal
-                      as="li"
-                      key={milestone.title}
-                      className="flex gap-3"
-                      delay={index * 0.05}
-                    >
-                      <span
-                        aria-hidden="true"
-                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border ${completed ? "border-accent-blue/50 text-accent-blue" : "border-border text-muted"}`}
-                      >
-                        <MilestoneIcon completed={completed} />
-                      </span>
-                      <div className="min-w-0">
-                        <p className="font-semibold leading-snug text-foreground">
-                          {milestone.title}
-                        </p>
-                        <p className="mt-1 text-sm leading-relaxed text-muted">
-                          {!project.closureNote &&
-                            `${milestone.statusLabel ?? (completed ? "Completed" : "Pending")} — `}
-                          {milestone.detail}
-                        </p>
-                      </div>
-                    </ScrollReveal>
-                  );
-                })}
-              </ol>
-            ) : (
+        ) : (
+          hasProgress && (
+            <div className="hidden lg:block lg:border-l lg:border-border lg:pl-10">
               <ScrollReveal>
-                <p className="mt-5 text-sm leading-relaxed text-muted">
-                  {project.progress}
-                </p>
+                <h4 className="text-sm font-semibold tracking-[0.08em] text-foreground uppercase">
+                  {project.closureNote
+                    ? "Project outcomes"
+                    : "Project progress"}
+                </h4>
               </ScrollReveal>
-            )}
-            {project.closureNote && (
-              <p className="mt-6 border-t border-border pt-4 text-sm leading-relaxed text-muted">
-                {project.closureNote}
-              </p>
-            )}
-          </div>
+              {project.milestones?.length ? (
+                <ol className="mt-7 space-y-7">
+                  {project.milestones.map((milestone, index) => {
+                    const completed = milestone.status === "completed";
+
+                    return (
+                      <ScrollReveal
+                        as="li"
+                        key={milestone.title}
+                        className="flex gap-3"
+                        delay={index * 0.05}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border ${completed ? "border-accent-blue/50 text-accent-blue" : "border-border text-muted"}`}
+                        >
+                          <MilestoneIcon completed={completed} />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="font-semibold leading-snug text-foreground">
+                            {milestone.title}
+                          </p>
+                          <p className="mt-1 text-sm leading-relaxed text-muted">
+                            {!project.closureNote &&
+                              `${milestone.statusLabel ?? (completed ? "Completed" : "Pending")} — `}
+                            {milestone.detail}
+                          </p>
+                        </div>
+                      </ScrollReveal>
+                    );
+                  })}
+                </ol>
+              ) : (
+                <ScrollReveal>
+                  <p className="mt-5 text-sm leading-relaxed text-muted">
+                    {project.progress}
+                  </p>
+                </ScrollReveal>
+              )}
+              {project.closureNote && (
+                <p className="mt-6 border-t border-border pt-4 text-sm leading-relaxed text-muted">
+                  {project.closureNote}
+                </p>
+              )}
+            </div>
+          )
         )}
       </div>
     </article>
