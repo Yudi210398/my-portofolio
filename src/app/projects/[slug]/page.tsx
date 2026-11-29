@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { Container } from "@/components/layout/container";
 import { BatikCaseStudyIntro, BatikClosingPanel } from "@/components/case-study/BatikCaseStudyIntro";
+import { CaseStudyArticleBody } from "@/components/case-study/CaseStudyArticleBody";
 import { CaseStudySection } from "@/components/case-study/CaseStudySection";
 import { CatalogCaseStudyIntro } from "@/components/case-study/CatalogCaseStudyIntro";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
 import { getPublishedProjects } from "@/data/projects";
+import { technologyLogos } from "@/data/technology-logos";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -30,20 +33,23 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!project) notFound();
 
   const title = `${project.title} | Case Study | Yudi Runat Masneno`;
+  const description = project.caseStudy && "sections" in project.caseStudy
+    ? project.caseStudy.summary ?? project.summary
+    : project.summary;
 
   return {
     title,
-    description: project.summary,
+    description,
     openGraph: {
       type: "article",
       siteName: "Yudi Runat Masneno",
       title,
-      description: project.summary,
+      description,
     },
     twitter: {
       card: "summary",
       title,
-      description: project.summary,
+      description,
     },
   };
 }
@@ -89,7 +95,7 @@ export default async function ProjectCaseStudy({ params }: PageProps) {
             </h1>
             {article && <p className="mt-4 text-lg font-medium text-foreground sm:text-xl">{article.subtitle}</p>}
             <p className="mt-7 max-w-[60ch] text-base leading-relaxed text-muted sm:text-xl">
-              {project.summary}
+              {article?.summary ?? project.summary}
             </p>
           </div>
 
@@ -101,7 +107,7 @@ export default async function ProjectCaseStudy({ params }: PageProps) {
                 </dt>
                 <dd className="mt-2 font-medium text-foreground">{project.role}</dd>
               </div>
-              {article && (
+              {article?.projectType && (
                 <div>
                   <dt className="text-xs font-semibold tracking-[0.12em] text-muted uppercase">Project Type</dt>
                   <dd className="mt-2 font-medium text-foreground">{article.projectType}</dd>
@@ -117,10 +123,22 @@ export default async function ProjectCaseStudy({ params }: PageProps) {
               </div>
               <div>
                 <dt className="text-xs font-semibold tracking-[0.12em] text-muted uppercase">
-                  Stack
+                  {article?.sectionNavigation ? "Planned stack" : "Stack"}
                 </dt>
                 <dd className="mt-2 leading-relaxed text-foreground">
-                  {(article?.stack ?? project.stack).join(" · ")}
+                  {article?.sectionNavigation ? (
+                    <ul aria-label="Planned technology stack" className="flex flex-wrap gap-2">
+                      {article.stack.map((technology) => {
+                        const logo = technologyLogos[technology];
+                        return (
+                          <li key={technology} className="inline-flex min-h-9 items-center gap-2 rounded-full border border-border bg-background/60 px-3 py-1.5 text-sm font-medium text-foreground">
+                            {logo && <Image src={logo} alt="" width={18} height={18} unoptimized className="size-[18px] object-contain" />}
+                            {technology}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  ) : (article?.stack ?? project.stack).join(" · ")}
                 </dd>
               </div>
             </dl>
@@ -132,23 +150,7 @@ export default async function ProjectCaseStudy({ params }: PageProps) {
           {caseStudy.sourceNote ?? "Implementation details below are reported by the project owner. The separate backend repository has not been independently reviewed for this case study."}
         </p>
 
-        {article?.sections.map(({ id, title, blocks }, index) => (
-          <CaseStudySection key={id} number={String(index + 1).padStart(2, "0")} id={id} title={title}>
-            <div className="space-y-6">
-              {blocks.map(({ title: blockTitle, paragraphs, points }) => (
-                <div key={blockTitle ?? paragraphs?.[0] ?? points?.[0]} className="space-y-3">
-                  {blockTitle && <h3 className="text-lg font-semibold leading-snug text-foreground">{blockTitle}</h3>}
-                  {paragraphs?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-                  {points && (
-                    <ul className="list-disc space-y-2 pl-5">
-                      {points.map((point) => <li key={point}>{point}</li>)}
-                    </ul>
-                  )}
-                </div>
-              ))}
-            </div>
-          </CaseStudySection>
-        ))}
+        {article && <CaseStudyArticleBody article={article} />}
 
         {standard && <>
         <CaseStudySection number="01" id="business-problem" title="Business Problem">

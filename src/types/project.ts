@@ -9,6 +9,12 @@ export type ProjectMilestone = {
   detail: string;
 };
 
+export type ProjectHighlight = {
+  icon: "layers" | "list-tree" | "grid";
+  title: string;
+  detail: string;
+};
+
 export type CaseStudy = {
   sourceNote?: string;
   engineeringShowcase?: {
@@ -42,17 +48,25 @@ export type CaseStudy = {
 
 export type CaseStudyArticle = {
   subtitle: string;
-  projectType: string;
+  summary?: string;
+  sectionNavigation?: boolean;
+  projectType?: string;
   statusLabel: string;
   stack: readonly string[];
   sourceNote: string;
   sections: readonly {
     id: string;
     title: string;
+    columns?: boolean;
     blocks: readonly {
       title?: string;
       paragraphs?: readonly string[];
       points?: readonly string[];
+      diagram?: {
+        label: string;
+        items: readonly string[];
+        unordered?: boolean;
+      };
     }[];
   }[];
 };
@@ -79,6 +93,7 @@ export type PublishedProject = ProjectBase & {
   progress?: string;
   closureNote?: string;
   milestones?: readonly ProjectMilestone[];
+  highlights?: readonly ProjectHighlight[];
   stack: readonly string[];
   status: ProjectStatus;
   caseStudy?: CaseStudy | CaseStudyArticle;

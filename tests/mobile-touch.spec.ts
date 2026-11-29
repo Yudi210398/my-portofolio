@@ -63,9 +63,9 @@ for (const width of [320, 360, 390, 412]) {
       const select = (index: number, title: string) =>
         carousel.getByRole("button", { name: `Show project ${index}: ${title}` });
       async function expectSlide(index: number, title: string) {
-        const active = carousel.getByRole("group", { name: `${index} of 3: ${title}` });
+        const active = carousel.getByRole("group", { name: `${index} of 4: ${title}` });
         await expect(active.getByRole("heading", { name: title, exact: true })).toBeVisible();
-        await expect(counter).toContainText(`${index} / 3`);
+        await expect(counter).toContainText(`${index} / 4`);
         await expect(select(index, title)).toHaveAttribute("aria-current", "true");
       }
 
@@ -74,10 +74,20 @@ for (const width of [320, 360, 390, 412]) {
       await expectSlide(2, "Dina Cake");
       await next.tap();
       await expectSlide(3, "WhatsApp Notification Service");
+      await next.tap();
+      await expectSlide(4, "MIFO Website");
+      await next.tap();
+      await expectSlide(1, "Batik App");
+      await previous.tap();
+      await expectSlide(4, "MIFO Website");
+      await previous.tap();
+      await expectSlide(3, "WhatsApp Notification Service");
       await previous.tap();
       await expectSlide(2, "Dina Cake");
       await select(3, "WhatsApp Notification Service").tap();
       await expectSlide(3, "WhatsApp Notification Service");
+      await select(4, "MIFO Website").tap();
+      await expectSlide(4, "MIFO Website");
       await select(2, "Dina Cake").tap();
       await expectSlide(2, "Dina Cake");
       await select(1, "Batik App").tap();

@@ -12,7 +12,7 @@ const details = [
 
 test("Batik is first and its case study opens, refreshes, and returns to Work", async ({ page }) => {
   await page.goto("/");
-  const batik = page.getByRole("group", { name: "1 of 3: Batik App" });
+  const batik = page.getByRole("group", { name: "1 of 4: Batik App" });
   await expect(batik).toBeVisible();
   await batik.getByRole("link", { name: "View Case Study" }).click();
   await expect(page).toHaveURL(new RegExp(`${route}$`));

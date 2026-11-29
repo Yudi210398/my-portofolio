@@ -59,7 +59,7 @@ test("reduced motion and JavaScript disabled keep content readable", async ({ br
   const staticPage = await noScript.newPage();
   await staticPage.goto("/");
   await expect(staticPage.getByRole("heading", { level: 1 })).toBeVisible();
-  const batik = staticPage.getByRole("group", { name: "1 of 3: Batik App" });
+  const batik = staticPage.getByRole("group", { name: "1 of 4: Batik App" });
   await expect(batik.getByRole("link", { name: "View Application" })).toBeVisible();
   await batik.getByRole("link", { name: "View Case Study" }).click();
   await expect(staticPage).toHaveURL(/\/projects\/batik-app$/);
@@ -70,12 +70,19 @@ test("reduced motion and JavaScript disabled keep content readable", async ({ br
 });
 
 test("export contains only approved project content and valid internal links", async ({ page, request, baseURL }) => {
-  for (const path of ["/", caseStudy, "/projects/batik-app"]) {
+  for (const path of ["/", caseStudy, "/projects/batik-app", "/projects/mifo"]) {
     const response = await request.get(path);
     expect(response.status()).toBe(200);
     const html = await response.text();
-    expect(html).not.toMatch(/Batik Management App|MIFO/);
+    expect(html).not.toContain("Batik Management App");
     await page.goto(path);
+    const main = page.getByRole("main");
+    if (path === "/" || path === "/projects/mifo") {
+      expect(html).toContain("MIFO Website");
+      await expect(main).toContainText("MIFO Website");
+    } else {
+      await expect(main).not.toContainText("MIFO Website");
+    }
     const hrefs = await page.locator('a[href^="/"]').evaluateAll((links) =>
       links.map((link) => link.getAttribute("href")).filter((href): href is string => Boolean(href)),
     );
@@ -91,7 +98,7 @@ test("export contains only approved project content and valid internal links", a
 });
 
 test("unknown and unpublished project routes return 404", async ({ page, request }) => {
-  for (const path of ["/does-not-exist", "/projects/batik-management-app", "/projects/mifo"]) {
+  for (const path of ["/does-not-exist", "/projects/batik-management-app"]) {
     const response = await request.get(path);
     expect(response.status(), path).toBe(404);
     await page.goto(path);

@@ -25,7 +25,7 @@ export function ProjectCarousel({
             <span className="sr-only"> — {titles[active]}</span>
           </p>
           <div
-            className="flex items-center gap-2"
+            className="flex flex-wrap items-center gap-1 min-[360px]:gap-2"
             onKeyDown={(event) => {
               if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
                 event.preventDefault();

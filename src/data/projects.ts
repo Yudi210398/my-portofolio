@@ -1,5 +1,6 @@
 import type { Project, PublishedProject } from "@/types/project";
 import { batikCaseStudy } from "@/data/batik-case-study";
+import { mifoCaseStudy } from "@/data/mifo-case-study";
 import { whatsappCaseStudy } from "@/data/whatsapp-case-study";
 
 // Keep unapproved project details out of application data and exported assets.
@@ -180,6 +181,34 @@ export const projects: readonly Project[] = [
     stack: ["NestJS", "TypeScript", "MySQL", "Prisma", "Fonnte API", "Docker", "Jest"],
     links: [{ label: "View Application", href: "https://app.lords.id/" }],
     caseStudy: whatsappCaseStudy,
+  },
+  {
+    slug: "mifo",
+    title: "MIFO Website",
+    role: "Full-Stack Developer · Personal Product Project",
+    status: "in-progress",
+    visibility: "published",
+    summary:
+      "A digital content platform for MIFO, designed to publish reflective standalone content and episodic series with a structured viewing experience and admin content management.",
+    stack: ["Next.js", "TypeScript", "NestJS", "PostgreSQL", "Prisma", "React"],
+    highlights: [
+      {
+        icon: "layers",
+        title: "Dual Content Experience",
+        detail: "Designed to support standalone content and story-based series in one platform.",
+      },
+      {
+        icon: "list-tree",
+        title: "Series Navigation System",
+        detail: "Structured around Series → Season → Episode for a clearer viewing experience.",
+      },
+      {
+        icon: "grid",
+        title: "Admin Content Management",
+        detail: "Designed for content publishing, categorization, and editorial management.",
+      },
+    ],
+    caseStudy: mifoCaseStudy,
   },
 ];
 

@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
 import { technologyLogos } from "@/data/technology-logos";
-import type { PublishedProject } from "@/types/project";
+import type { ProjectHighlight, PublishedProject } from "@/types/project";
 
 type ProjectCardProps = {
   project: PublishedProject;
@@ -84,14 +84,33 @@ function MilestoneIcon({ completed }: { completed: boolean }) {
   );
 }
 
+function ClapperboardIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="size-6">
+      <path d="M4 11h16v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7Zm0 0L3 7a2 2 0 0 1 1.5-2.4l12-2.6A2 2 0 0 1 19 3.5l1 4L4 11Zm3-7 3 5m3-6 3 5" />
+    </svg>
+  );
+}
+
+const highlightIconPaths: Record<ProjectHighlight["icon"], string> = {
+  layers: "m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5",
+  "list-tree": "M4 5v12a2 2 0 0 0 2 2h2m-4-7h4m3-7h9m-9 7h9m-9 7h9",
+  grid: "M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z",
+};
+
 export function ProjectCard({ project }: ProjectCardProps) {
   const hasProgress = Boolean(project.milestones?.length || project.progress);
+  const highlights = project.highlights;
   const isDinaCake = project.slug === "dina-cake";
+  const isMifo = project.slug === "mifo";
   const ProjectIcon = isDinaCake
     ? CakeIcon
     : project.slug === "batik-app"
       ? InventoryIcon
-      : MessageIcon;
+      : isMifo
+        ? ClapperboardIcon
+        : MessageIcon;
+  const iconAccent = isMifo ? "text-accent-violet" : isDinaCake ? "text-amber-300" : "text-accent-blue";
   const statusLabels = {
     "in-progress": "In Progress",
     "pre-release": "Pre-release",
@@ -119,7 +138,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
       )}
       <div
         className={
-          hasProgress
+          hasProgress || highlights?.length
             ? "grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-10"
             : "grid"
         }
@@ -128,7 +147,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
           <div className="flex flex-wrap items-center gap-4">
             <span
               aria-hidden="true"
-              className={`flex h-12 w-12 items-center justify-center rounded-lg border border-border bg-background/60 ${isDinaCake ? "text-amber-300" : "text-accent-blue"}`}
+              className={`flex h-12 w-12 items-center justify-center rounded-lg border border-border bg-background/60 ${iconAccent}`}
             >
               <ProjectIcon />
             </span>
@@ -146,7 +165,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
             {project.summary}
           </p>
           <ul
-            className="mt-8 flex flex-wrap gap-2"
+            className={`mt-8 flex flex-wrap gap-2 ${isMifo ? "lg:max-w-lg" : ""}`}
             aria-label="Technology stack"
           >
             {project.stack.map((technology) => {
@@ -155,7 +174,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
               return (
                 <li
                   key={technology}
-                  className={`inline-flex min-h-9 items-center gap-2 border border-border bg-background/60 px-3 py-1.5 text-sm font-medium text-foreground ${isDinaCake ? "rounded-full" : "rounded-md"}`}
+                  className={`inline-flex min-h-9 items-center gap-2 border border-border bg-background/60 px-3 py-1.5 text-sm font-medium text-foreground ${isDinaCake || isMifo ? "rounded-full" : "rounded-md"}`}
                 >
                   {logo && (
                     <Image
@@ -199,7 +218,28 @@ export function ProjectCard({ project }: ProjectCardProps) {
             </div>
           )}
         </ScrollReveal>
-        {hasProgress && (
+        {highlights?.length ? (
+          <div className="mt-8 min-w-0 border-t border-border pt-6 lg:mt-0 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10">
+            <h4 className="text-sm font-semibold tracking-[0.08em] text-foreground uppercase">
+              Project highlights
+            </h4>
+            <ul aria-label="Project highlights" className="mt-7 space-y-7">
+              {highlights.map((highlight) => (
+                <li key={highlight.title} className="flex gap-3">
+                  <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-accent-blue/20 bg-accent-blue/10 text-accent-blue">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="size-5">
+                      <path d={highlightIconPaths[highlight.icon]} />
+                    </svg>
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-semibold leading-snug text-foreground">{highlight.title}</p>
+                    <p className="mt-1 text-sm leading-relaxed text-muted">{highlight.detail}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : hasProgress && (
           <div className="hidden lg:block lg:border-l lg:border-border lg:pl-10">
             <ScrollReveal>
               <h4 className="text-sm font-semibold tracking-[0.08em] text-foreground uppercase">

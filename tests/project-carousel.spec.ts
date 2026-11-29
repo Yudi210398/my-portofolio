@@ -24,7 +24,10 @@ for (const width of [320, 360, 390, 639, 640, 768, 1023, 1024, 1280, 1440]) {
         expect(bottomSpace).toBeLessThanOrEqual(2);
       }
     }
-    await expect(carousel.locator('[aria-live="polite"]')).toContainText("1 / 3");
+    const counter = carousel.locator('[aria-live="polite"]');
+    const indicators = carousel.getByRole("button", { name: /^Show project / });
+    await expect(indicators).toHaveCount(4);
+    await expect(counter).toContainText("1 / 4");
     const whatsapp = carousel.getByRole("heading", { name: "WhatsApp Notification Service" });
     const dina = carousel.getByRole("heading", { name: "Dina Cake" });
     await expect(carousel.getByRole("heading", { name: "Batik App" })).toBeVisible();
@@ -59,12 +62,34 @@ for (const width of [320, 360, 390, 639, 640, 768, 1023, 1024, 1280, 1440]) {
     await expect(carousel.getByRole("link", { name: "View Case Study" })).toHaveAttribute(
       "href", "/projects/whatsapp-notification-service",
     );
-    await expect(carousel.locator('[aria-live="polite"]')).toContainText("3 / 3");
+    await expect(counter).toContainText("3 / 4");
     await carousel.getByRole("button", { name: "Next project" }).click();
-    const batik = carousel.getByRole("group", { name: "1 of 3: Batik App" });
+    const mifo = carousel.getByRole("group", { name: "4 of 4: MIFO Website" });
+    await expect(mifo.getByRole("heading", { name: "MIFO Website" })).toBeVisible();
+    await expect(counter).toContainText("4 / 4");
+    await expect(indicators.last()).toHaveAttribute("aria-current", "true");
+    const highlightHeading = mifo.getByRole("heading", { name: "Project highlights" });
+    await expect(highlightHeading).toBeVisible();
+    const [stackBox, headingBox, highlightBox, mifoBox] = await Promise.all([
+      mifo.getByRole("list", { name: "Technology stack" }).boundingBox(),
+      highlightHeading.boundingBox(),
+      mifo.getByRole("list", { name: "Project highlights" }).boundingBox(),
+      mifo.getByRole("article").boundingBox(),
+    ]);
+    if (twoColumns) {
+      expect(headingBox!.x).toBeGreaterThan(stackBox!.x + stackBox!.width);
+      expect(Math.abs((await carousel.boundingBox())!.height - before!.height)).toBeLessThan(1);
+    } else {
+      expect(headingBox!.y).toBeGreaterThan(stackBox!.y + stackBox!.height);
+    }
+    expect(highlightBox!.y + highlightBox!.height).toBeLessThanOrEqual(mifoBox!.y + mifoBox!.height);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+
+    await carousel.getByRole("button", { name: "Next project" }).click();
+    const batik = carousel.getByRole("group", { name: "1 of 4: Batik App" });
     await expect(batik.getByRole("heading", { name: "Batik App" })).toBeVisible();
     await expect(carousel.getByRole("article")).toHaveCount(1);
-    await expect(carousel.locator('[aria-live="polite"]')).toContainText("1 / 3");
+    await expect(counter).toContainText("1 / 4");
     if (twoColumns) expect(Math.abs((await carousel.boundingBox())!.height - before!.height)).toBeLessThan(1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
     const card = batik.getByRole("article");
@@ -78,6 +103,8 @@ for (const width of [320, 360, 390, 639, 640, 768, 1023, 1024, 1280, 1440]) {
     }
 
     await carousel.getByRole("button", { name: "Previous project" }).click();
+    await expect(mifo).toBeVisible();
+    await carousel.getByRole("button", { name: "Previous project" }).click();
     await expect(whatsapp).toBeVisible();
     await carousel.getByRole("button", { name: "Show project 2: Dina Cake" }).click();
     await expect(dina).toBeVisible();
@@ -90,7 +117,7 @@ test("Batik card shows approved milestones, local logos, and both CTAs", async (
   const indicator = carousel.getByRole("button", { name: "Show project 1: Batik App" });
   await indicator.click();
   await expect(indicator).toHaveAttribute("aria-current", "true");
-  const batik = carousel.getByRole("group", { name: "1 of 3: Batik App" });
+  const batik = carousel.getByRole("group", { name: "1 of 4: Batik App" });
   const badges = batik.getByRole("list", { name: "Technology stack" });
   await expect(badges.getByRole("listitem")).toHaveText([
     "NestJS", "TypeScript", "PostgreSQL", "Prisma", "Next.js", "React",
@@ -121,7 +148,7 @@ test("Batik card shows approved milestones, local logos, and both CTAs", async (
   await expect(application).toHaveAttribute("href", "https://batik-web-staging.vercel.app");
   await expect(application).toHaveAttribute("target", "_blank");
   await expect(application).toHaveAttribute("rel", "noopener noreferrer");
-  await carousel.getByRole("button", { name: "Show project 3: WhatsApp Notification Service" }).focus();
+  await carousel.getByRole("button", { name: "Show project 4: MIFO Website" }).focus();
   await page.keyboard.press("Tab");
   await expect(carousel.getByRole("button", { name: "Next project" })).toBeFocused();
   await page.keyboard.press("Tab");
@@ -141,4 +168,43 @@ test("carousel respects reduced motion", async ({ browser }) => {
   const slide = carousel.locator('[aria-roledescription="slide"][aria-hidden="false"]');
   expect(await slide.evaluate((element) => getComputedStyle(element).transitionDuration)).toBe("0s");
   await context.close();
+});
+
+test("MIFO uses the shared card with ordered local logos, highlights, and only a case-study CTA", async ({ page, request }) => {
+  await page.goto("/#work");
+  const carousel = page.getByRole("region", { name: "Selected projects" });
+  const indicator = carousel.getByRole("button", { name: "Show project 4: MIFO Website" });
+  await indicator.click();
+  await expect(indicator).toHaveAttribute("aria-current", "true");
+  const slide = carousel.getByRole("group", { name: "4 of 4: MIFO Website" });
+  await expect(slide.getByText("In Progress", { exact: true })).toBeVisible();
+  await expect(slide.getByText("Full-Stack Developer · Personal Product Project")).toBeVisible();
+  await expect(slide.getByText("A digital content platform for MIFO, designed to publish reflective standalone content and episodic series with a structured viewing experience and admin content management.")).toBeVisible();
+
+  const stack = slide.getByRole("list", { name: "Technology stack" });
+  await expect(stack.getByRole("listitem")).toHaveText(["Next.js", "TypeScript", "NestJS", "PostgreSQL", "Prisma", "React"]);
+  const logos = stack.locator("img");
+  await expect(logos).toHaveCount(6);
+  await expect.poll(() => logos.evaluateAll((images) =>
+    images.every((image) => image.getAttribute("src")?.startsWith("/images/tech/") &&
+      (image as HTMLImageElement).naturalWidth > 0),
+  )).toBe(true);
+
+  const highlights = slide.getByRole("list", { name: "Project highlights" });
+  const items = highlights.getByRole("listitem");
+  await expect(items).toHaveCount(3);
+  for (const [index, [title, detail]] of [
+    ["Dual Content Experience", "Designed to support standalone content and story-based series in one platform."],
+    ["Series Navigation System", "Structured around Series → Season → Episode for a clearer viewing experience."],
+    ["Admin Content Management", "Designed for content publishing, categorization, and editorial management."],
+  ].entries()) {
+    await expect(items.nth(index).getByText(title, { exact: true })).toBeVisible();
+    await expect(items.nth(index).getByText(detail, { exact: true })).toBeVisible();
+  }
+  await expect(highlights.locator("svg")).toHaveCount(3);
+  await expect(slide.getByRole("heading", { name: "Project progress" })).toHaveCount(0);
+  await expect(slide.getByRole("link")).toHaveCount(1);
+  await expect(slide.getByRole("link", { name: "View Case Study" })).toHaveAttribute("href", "/projects/mifo");
+  await expect(slide.getByRole("button")).toHaveCount(0);
+  expect((await request.get("/projects/mifo")).status()).toBe(200);
 });
