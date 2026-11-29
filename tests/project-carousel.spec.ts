@@ -38,18 +38,28 @@ for (const width of [320, 360, 390, 639, 640, 768, 1023, 1024, 1280, 1440]) {
     await expect(indicators.first()).toHaveAttribute("aria-current", "true");
     const highlightHeading = mifo.getByRole("heading", { name: "Project highlights" });
     await expect(highlightHeading).toBeVisible();
-    const [stackBox, headingBox, highlightBox, mifoBox] = await Promise.all([
-      mifo.getByRole("list", { name: "Technology stack" }).boundingBox(),
-      highlightHeading.boundingBox(),
-      mifo.getByRole("list", { name: "Project highlights" }).boundingBox(),
-      mifo.getByRole("article").boundingBox(),
-    ]);
+    // Read all viewport-relative positions together while the anchor can still be scrolling.
+    const layout = await mifo.getByRole("article").evaluate((card) => {
+      const stack = card.querySelector('[aria-label="Technology stack"]');
+      const heading = card.querySelector("h4");
+      const highlights = card.querySelector('[aria-label="Project highlights"]');
+      if (!stack || !heading || !highlights) throw new Error("Missing MIFO card layout elements");
+
+      const stackBox = stack.getBoundingClientRect();
+      const headingBox = heading.getBoundingClientRect();
+      return {
+        columnGap: headingBox.left - stackBox.right,
+        rowGap: headingBox.top - stackBox.bottom,
+        highlightsBottom: highlights.getBoundingClientRect().bottom,
+        cardBottom: card.getBoundingClientRect().bottom,
+      };
+    });
     if (twoColumns) {
-      expect(headingBox!.x).toBeGreaterThan(stackBox!.x + stackBox!.width);
+      expect(layout.columnGap).toBeGreaterThan(0);
     } else {
-      expect(headingBox!.y).toBeGreaterThan(stackBox!.y + stackBox!.height);
+      expect(layout.rowGap).toBeGreaterThan(0);
     }
-    expect(highlightBox!.y + highlightBox!.height).toBeLessThanOrEqual(mifoBox!.y + mifoBox!.height);
+    expect(layout.highlightsBottom).toBeLessThanOrEqual(layout.cardBottom);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
 
     await carousel.getByRole("button", { name: "Next project" }).click();
@@ -60,12 +70,18 @@ for (const width of [320, 360, 390, 639, 640, 768, 1023, 1024, 1280, 1440]) {
     await expectProgressLayout();
     if (twoColumns) expect(Math.abs((await carousel.boundingBox())!.height - before!.height)).toBeLessThan(1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
-    const card = batik.getByRole("article");
     await expect(batik.getByText("Completed", { exact: true })).toBeVisible();
     const lastMilestone = batik.getByText("Cloud-hosted and used in daily business operations.", { exact: false });
     if (twoColumns) {
-      const [cardBox, milestoneBox] = await Promise.all([card.boundingBox(), lastMilestone.boundingBox()]);
-      expect(milestoneBox!.y + milestoneBox!.height).toBeLessThanOrEqual(cardBox!.y + cardBox!.height);
+      const { milestoneBottom, cardBottom } = await lastMilestone.evaluate((milestone) => {
+        const card = milestone.closest("article");
+        if (!card) throw new Error("Missing Batik project card");
+        return {
+          milestoneBottom: milestone.getBoundingClientRect().bottom,
+          cardBottom: card.getBoundingClientRect().bottom,
+        };
+      });
+      expect(milestoneBottom).toBeLessThanOrEqual(cardBottom);
     } else {
       await expect(lastMilestone).toBeHidden();
     }
