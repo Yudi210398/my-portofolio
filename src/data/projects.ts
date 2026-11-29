@@ -115,7 +115,7 @@ export const projects: readonly Project[] = [
       "Docker",
       "Jest",
     ],
-    links: [{ label: "View Application", href: "https://app.lords.id/" }],
+    links: [{ label: "View Parent Application", href: "https://app.lords.id/" }],
     caseStudy: whatsappCaseStudy,
   },
 

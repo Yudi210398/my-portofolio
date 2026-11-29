@@ -10,9 +10,10 @@ const details = [
   ["current-results", "Current Results", /uses the cloud-hosted application for operational work/i],
 ] as const;
 
-test("Batik is first and its case study opens, refreshes, and returns to Work", async ({ page }) => {
+test("Batik is second and its case study opens, refreshes, and returns to Work", async ({ page }) => {
   await page.goto("/");
-  const batik = page.getByRole("group", { name: "1 of 4: Batik App" });
+  await page.getByRole("button", { name: "Show project 2: Batik App" }).click();
+  const batik = page.getByRole("group", { name: "2 of 4: Batik App" });
   await expect(batik).toBeVisible();
   await batik.getByRole("link", { name: "View Case Study" }).click();
   await expect(page).toHaveURL(new RegExp(`${route}$`));

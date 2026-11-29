@@ -9,6 +9,10 @@ test("visitor journey and published links", async ({ page }) => {
   await expect(page).toHaveURL(/#work$/);
   await expect(page.getByRole("heading", { name: "Selected work." })).toBeVisible();
   await page.getByRole("button", { name: "Show project 3: WhatsApp Notification Service" }).click();
+  const whatsapp = page.getByRole("group", { name: "3 of 4: WhatsApp Notification Service" });
+  await expect(whatsapp.getByText("Completed", { exact: true })).toBeVisible();
+  await expect(whatsapp.getByRole("link", { name: "View Parent Application", exact: true }))
+    .toHaveAttribute("href", "https://app.lords.id/");
   await page.getByRole("link", { name: "View Case Study" }).click();
   await expect(page).toHaveURL(new RegExp(`${caseStudy}/?$`));
   await expect(page.getByRole("heading", { level: 1 })).toContainText("WhatsApp Notification Service");
@@ -59,11 +63,22 @@ test("reduced motion and JavaScript disabled keep content readable", async ({ br
   const staticPage = await noScript.newPage();
   await staticPage.goto("/");
   await expect(staticPage.getByRole("heading", { level: 1 })).toBeVisible();
-  const batik = staticPage.getByRole("group", { name: "1 of 4: Batik App" });
-  await expect(batik.getByRole("link", { name: "View Application" })).toBeVisible();
-  await batik.getByRole("link", { name: "View Case Study" }).click();
-  await expect(staticPage).toHaveURL(/\/projects\/batik-app$/);
+  const about = staticPage.locator("#about");
+  await expect(about.getByText("Featured project", { exact: true })).toBeVisible();
+  await expect(about.getByRole("heading", { name: "Batik App", exact: true })).toBeVisible();
+  await expect(about.getByText("An inventory management system used in daily business operations.", { exact: true })).toBeVisible();
+  await expect(staticPage.getByRole("contentinfo")).toContainText(
+    "Open to backend engineering opportunities, collaboration, and technical discussions.",
+  );
+  const mifo = staticPage.getByRole("group", { name: "1 of 4: MIFO Website" });
+  const mifoCaseStudy = mifo.getByRole("link", { name: "View Case Study" });
+  await expect(mifoCaseStudy).toBeVisible();
+  await mifoCaseStudy.click();
+  await expect(staticPage).toHaveURL(/\/projects\/mifo$/);
+  await expect(staticPage.getByRole("heading", { level: 1, name: "MIFO Website" })).toBeVisible();
+  await staticPage.goto("/projects/batik-app");
   await expect(staticPage.getByRole("heading", { level: 1, name: "Batik App" })).toBeVisible();
+  await expect(staticPage.getByRole("link", { name: "View Application", exact: true }).first()).toBeVisible();
   await staticPage.goto(caseStudy);
   await expect(staticPage.getByRole("heading", { level: 1 })).toContainText("WhatsApp Notification Service");
   await noScript.close();

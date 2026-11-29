@@ -5,8 +5,12 @@ const route = "/projects/dina-cake";
 test("Dina carousel CTA reaches a generated case study and returns to selected work", async ({ page }) => {
   await page.goto("/#work");
   const carousel = page.getByRole("region", { name: "Selected projects" });
-  await expect(carousel.getByRole("heading", { name: "Batik App" })).toBeVisible();
-  await carousel.getByRole("button", { name: "Next project" }).click();
+  await expect(carousel.getByRole("heading", { name: "MIFO Website" })).toBeVisible();
+  const next = carousel.getByRole("button", { name: "Next project" });
+  for (const title of ["Batik App", "WhatsApp Notification Service", "Dina Cake"]) {
+    await next.click();
+    await expect(carousel.getByRole("heading", { name: title, exact: true })).toBeVisible();
+  }
   const cta = carousel.getByRole("link", { name: "View Case Study" });
   await expect(cta).toBeVisible();
   await expect(cta).toHaveAttribute("href", route);

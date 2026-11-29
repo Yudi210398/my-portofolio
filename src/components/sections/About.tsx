@@ -14,9 +14,9 @@ const identityDetails = [
     description: "Backend application development.",
   },
   {
-    label: "Current project",
-    title: "WhatsApp Notification Service",
-    description: "Backend implementation in progress for a tailoring business.",
+    label: "Featured project",
+    title: "Batik App",
+    description: "An inventory management system used in daily business operations.",
   },
 ] as const;
 

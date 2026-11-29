@@ -30,44 +30,12 @@ for (const width of [320, 360, 390, 639, 640, 768, 1023, 1024, 1280, 1440]) {
     await expect(counter).toContainText("1 / 4");
     const whatsapp = carousel.getByRole("heading", { name: "WhatsApp Notification Service" });
     const dina = carousel.getByRole("heading", { name: "Dina Cake" });
-    await expect(carousel.getByRole("heading", { name: "Batik App" })).toBeVisible();
     await expect(whatsapp).toBeHidden();
     await expect(dina).toBeHidden();
-    await expectProgressLayout();
     const before = await carousel.boundingBox();
-    await carousel.getByRole("button", { name: "Next project" }).click();
-    await expect(dina).toBeVisible();
-    await expect(whatsapp).toBeHidden();
-    await expect(carousel.getByRole("link", { name: "View Case Study" })).toBeVisible();
-    await expect(carousel.getByRole("link", { name: "View Case Study" })).toHaveAttribute("href", "/projects/dina-cake");
-    await expect(carousel).toContainText("Pre-release");
-    await expect(carousel).toContainText("Implemented — Landing page");
-    await expectProgressLayout();
-    await expect(carousel).not.toContainText("Netlify");
-    const after = await carousel.boundingBox();
-    if (twoColumns) expect(Math.abs(after!.height - before!.height)).toBeLessThan(1);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
-    await carousel.getByRole("button", { name: "Previous project" }).focus();
-    await page.keyboard.press("Enter");
-    await expect(carousel.getByRole("heading", { name: "Batik App" })).toBeVisible();
-    await page.keyboard.press("ArrowRight");
-    await expect(dina).toBeVisible();
-    await expect(carousel.getByRole("button", { name: "Show project 2: Dina Cake" }))
-      .toHaveAttribute("aria-current", "true");
-    expect((await request.get("/projects/dina-cake")).status()).toBe(200);
-
-    await carousel.getByRole("button", { name: "Next project" }).click();
-    await expect(whatsapp).toBeVisible();
-    await expectProgressLayout();
-    await expect(carousel.getByRole("link", { name: "View Case Study" })).toHaveAttribute(
-      "href", "/projects/whatsapp-notification-service",
-    );
-    await expect(counter).toContainText("3 / 4");
-    await carousel.getByRole("button", { name: "Next project" }).click();
-    const mifo = carousel.getByRole("group", { name: "4 of 4: MIFO Website" });
+    const mifo = carousel.getByRole("group", { name: "1 of 4: MIFO Website" });
     await expect(mifo.getByRole("heading", { name: "MIFO Website" })).toBeVisible();
-    await expect(counter).toContainText("4 / 4");
-    await expect(indicators.last()).toHaveAttribute("aria-current", "true");
+    await expect(indicators.first()).toHaveAttribute("aria-current", "true");
     const highlightHeading = mifo.getByRole("heading", { name: "Project highlights" });
     await expect(highlightHeading).toBeVisible();
     const [stackBox, headingBox, highlightBox, mifoBox] = await Promise.all([
@@ -78,7 +46,6 @@ for (const width of [320, 360, 390, 639, 640, 768, 1023, 1024, 1280, 1440]) {
     ]);
     if (twoColumns) {
       expect(headingBox!.x).toBeGreaterThan(stackBox!.x + stackBox!.width);
-      expect(Math.abs((await carousel.boundingBox())!.height - before!.height)).toBeLessThan(1);
     } else {
       expect(headingBox!.y).toBeGreaterThan(stackBox!.y + stackBox!.height);
     }
@@ -86,10 +53,11 @@ for (const width of [320, 360, 390, 639, 640, 768, 1023, 1024, 1280, 1440]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
 
     await carousel.getByRole("button", { name: "Next project" }).click();
-    const batik = carousel.getByRole("group", { name: "1 of 4: Batik App" });
+    const batik = carousel.getByRole("group", { name: "2 of 4: Batik App" });
     await expect(batik.getByRole("heading", { name: "Batik App" })).toBeVisible();
     await expect(carousel.getByRole("article")).toHaveCount(1);
-    await expect(counter).toContainText("1 / 4");
+    await expect(counter).toContainText("2 / 4");
+    await expectProgressLayout();
     if (twoColumns) expect(Math.abs((await carousel.boundingBox())!.height - before!.height)).toBeLessThan(1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
     const card = batik.getByRole("article");
@@ -102,11 +70,50 @@ for (const width of [320, 360, 390, 639, 640, 768, 1023, 1024, 1280, 1440]) {
       await expect(lastMilestone).toBeHidden();
     }
 
-    await carousel.getByRole("button", { name: "Previous project" }).click();
+    await carousel.getByRole("button", { name: "Previous project" }).focus();
+    await page.keyboard.press("Enter");
     await expect(mifo).toBeVisible();
+    await page.keyboard.press("ArrowRight");
+    await expect(batik).toBeVisible();
+    await expect(carousel.getByRole("button", { name: "Show project 2: Batik App" }))
+      .toHaveAttribute("aria-current", "true");
+
+    await carousel.getByRole("button", { name: "Next project" }).click();
+    await expect(whatsapp).toBeVisible();
+    await expectProgressLayout();
+    await expect(carousel.getByRole("link", { name: "View Case Study" })).toHaveAttribute(
+      "href", "/projects/whatsapp-notification-service",
+    );
+    await expect(counter).toContainText("3 / 4");
+
+    await carousel.getByRole("button", { name: "Next project" }).click();
+    await expect(dina).toBeVisible();
+    await expect(whatsapp).toBeHidden();
+    await expect(counter).toContainText("4 / 4");
+    await expect(indicators.last()).toHaveAttribute("aria-current", "true");
+    await expect(carousel.getByRole("link", { name: "View Case Study" })).toBeVisible();
+    await expect(carousel.getByRole("link", { name: "View Case Study" })).toHaveAttribute("href", "/projects/dina-cake");
+    await expect(carousel).toContainText("Pre-release");
+    await expect(carousel).toContainText("Implemented — Landing page");
+    await expectProgressLayout();
+    await expect(carousel).not.toContainText("Netlify");
+    const after = await carousel.boundingBox();
+    if (twoColumns) expect(Math.abs(after!.height - before!.height)).toBeLessThan(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+    expect((await request.get("/projects/dina-cake")).status()).toBe(200);
+
+    await carousel.getByRole("button", { name: "Next project" }).click();
+    await expect(mifo).toBeVisible();
+    await expect(carousel.getByRole("article")).toHaveCount(1);
+    await expect(counter).toContainText("1 / 4");
+    if (twoColumns) expect(Math.abs((await carousel.boundingBox())!.height - before!.height)).toBeLessThan(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+
+    await carousel.getByRole("button", { name: "Previous project" }).click();
+    await expect(dina).toBeVisible();
     await carousel.getByRole("button", { name: "Previous project" }).click();
     await expect(whatsapp).toBeVisible();
-    await carousel.getByRole("button", { name: "Show project 2: Dina Cake" }).click();
+    await carousel.getByRole("button", { name: "Show project 4: Dina Cake" }).click();
     await expect(dina).toBeVisible();
   });
 }
@@ -114,10 +121,10 @@ for (const width of [320, 360, 390, 639, 640, 768, 1023, 1024, 1280, 1440]) {
 test("Batik card shows approved milestones, local logos, and both CTAs", async ({ page, request }) => {
   await page.goto("/#work");
   const carousel = page.getByRole("region", { name: "Selected projects" });
-  const indicator = carousel.getByRole("button", { name: "Show project 1: Batik App" });
+  const indicator = carousel.getByRole("button", { name: "Show project 2: Batik App" });
   await indicator.click();
   await expect(indicator).toHaveAttribute("aria-current", "true");
-  const batik = carousel.getByRole("group", { name: "1 of 4: Batik App" });
+  const batik = carousel.getByRole("group", { name: "2 of 4: Batik App" });
   const badges = batik.getByRole("list", { name: "Technology stack" });
   await expect(badges.getByRole("listitem")).toHaveText([
     "NestJS", "TypeScript", "PostgreSQL", "Prisma", "Next.js", "React",
@@ -148,7 +155,7 @@ test("Batik card shows approved milestones, local logos, and both CTAs", async (
   await expect(application).toHaveAttribute("href", "https://batik-web-staging.vercel.app");
   await expect(application).toHaveAttribute("target", "_blank");
   await expect(application).toHaveAttribute("rel", "noopener noreferrer");
-  await carousel.getByRole("button", { name: "Show project 4: MIFO Website" }).focus();
+  await carousel.getByRole("button", { name: "Show project 4: Dina Cake" }).focus();
   await page.keyboard.press("Tab");
   await expect(carousel.getByRole("button", { name: "Next project" })).toBeFocused();
   await page.keyboard.press("Tab");
@@ -164,7 +171,7 @@ test("carousel respects reduced motion", async ({ browser }) => {
   const page = await context.newPage();
   await page.goto("/#work");
   const carousel = page.getByRole("region", { name: "Selected projects" });
-  await carousel.getByRole("button", { name: "Show project 2: Dina Cake" }).click();
+  await carousel.getByRole("button", { name: "Show project 4: Dina Cake" }).click();
   const slide = carousel.locator('[aria-roledescription="slide"][aria-hidden="false"]');
   expect(await slide.evaluate((element) => getComputedStyle(element).transitionDuration)).toBe("0s");
   await context.close();
@@ -173,10 +180,10 @@ test("carousel respects reduced motion", async ({ browser }) => {
 test("MIFO uses the shared card with ordered local logos, highlights, and only a case-study CTA", async ({ page, request }) => {
   await page.goto("/#work");
   const carousel = page.getByRole("region", { name: "Selected projects" });
-  const indicator = carousel.getByRole("button", { name: "Show project 4: MIFO Website" });
+  const indicator = carousel.getByRole("button", { name: "Show project 1: MIFO Website" });
   await indicator.click();
   await expect(indicator).toHaveAttribute("aria-current", "true");
-  const slide = carousel.getByRole("group", { name: "4 of 4: MIFO Website" });
+  const slide = carousel.getByRole("group", { name: "1 of 4: MIFO Website" });
   await expect(slide.getByText("In Progress", { exact: true })).toBeVisible();
   await expect(slide.getByText("Full-Stack Developer · Personal Product Project")).toBeVisible();
   await expect(slide.getByText("A digital content platform for MIFO, designed to publish reflective standalone content and episodic series with a structured viewing experience and admin content management.")).toBeVisible();

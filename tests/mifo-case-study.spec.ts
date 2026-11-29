@@ -13,11 +13,11 @@ const sections = [
   ["progress-roadmap", "Project Progress & Roadmap"],
 ] as const;
 
-test("MIFO opens from slide four and can be refreshed", async ({ page, request }) => {
+test("MIFO opens from the first slide and can be refreshed", async ({ page, request }) => {
   await page.goto("/#work");
   const carousel = page.getByRole("region", { name: "Selected projects" });
-  await carousel.getByRole("button", { name: "Show project 4: MIFO Website" }).click();
-  const card = carousel.getByRole("group", { name: "4 of 4: MIFO Website" });
+  await carousel.getByRole("button", { name: "Show project 1: MIFO Website" }).click();
+  const card = carousel.getByRole("group", { name: "1 of 4: MIFO Website" });
   const caseStudy = card.getByRole("link", { name: "View Case Study" });
   await expect(caseStudy).toHaveAttribute("href", route);
   await expect(card.getByRole("link")).toHaveCount(1);

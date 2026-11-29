@@ -57,7 +57,7 @@ export function SiteFooter() {
           <div>
             <h2 className="text-xs font-semibold tracking-[0.14em] text-accent-blue uppercase">Information</h2>
             <p className="mt-5 text-sm leading-relaxed text-muted">
-              English-first portfolio. Public contact and CV links will appear when approved.
+              Open to backend engineering opportunities, collaboration, and technical discussions.
             </p>
           </div>
         </div>
